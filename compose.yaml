@@ -1,0 +1,24 @@
+services:
+  db:
+    image: postgres:latest
+    container_name: bloom_pg
+    environment:
+      POSTGRES_DB: bloom
+      POSTGRES_USER: bloom
+      POSTGRES_PASSWORD: bloom
+    ports:
+      - "5438:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ./data/usernames.txt:/data/usernames.txt:ro
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -h localhost -U $${POSTGRES_USER} -d $${POSTGRES_DB}" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10m
+
+
+volumes:
+  pgdata: null
